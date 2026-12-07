@@ -1,0 +1,37 @@
+{
+  "accuracy": 0.9720930232558139,
+  "macro_average": {
+    "precision": 0.9716458589766133,
+    "recall": 0.9716458589766133,
+    "f1_score": 0.9716458589766133
+  },
+  "per_class": {
+    "Bird": {
+      "precision": 0.9752066115702479,
+      "recall": 0.9752066115702479,
+      "f1_score": 0.9752066115702479,
+      "support": 121
+    },
+    "Drone": {
+      "precision": 0.9680851063829787,
+      "recall": 0.9680851063829787,
+      "f1_score": 0.9680851063829787,
+      "support": 94
+    }
+  },
+  "confusion_matrix": [
+    [
+      118,
+      3
+    ],
+    [
+      3,
+      91
+    ]
+  ],
+  "class_names": [
+    "Bird",
+    "Drone"
+  ],
+  "total_samples": 215
+}

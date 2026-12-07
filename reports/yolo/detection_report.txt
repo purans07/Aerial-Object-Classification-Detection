@@ -1,0 +1,17 @@
+YOLO26n Object Detection Evaluation
+=====================================
+Split: test (224 images)
+Precision: 0.871141127553863
+Recall: 0.7530014124293786
+mAP@50: 0.8216040253899763
+mAP@50-95: 0.5255315513885856
+Inference: 33.22219667877237 ms/image
+Best checkpoint size: 5.17 MiB
+
+Per-class metrics (class, precision, recall, mAP50, mAP50-95):
+- Bird: 0.8587, 0.6102, 0.7332, 0.4540
+- drone: 0.8836, 0.8958, 0.9100, 0.5971
+
+Limitations:
+- Provisional: test split includes 9 empty label files among images previously visually screened as likely containing targets.
+- Evaluation used the test split only after model selection.

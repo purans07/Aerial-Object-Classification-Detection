@@ -1,0 +1,284 @@
+{
+  "samples": [
+    {
+      "image": "./object_detection_Dataset/test/images/00083b384685315d_jpg.rf.abfd1b2cc8c681777bae66d5327bb9ea.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.5883620977401733,
+          "xyxy": [
+            168.89447021484375,
+            159.21197509765625,
+            207.16456604003906,
+            192.44363403320312
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/00188d7f40a84793_jpg.rf.7f9da2b662dc236fbdcc1f22d8e0983e.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.7934842109680176,
+          "xyxy": [
+            60.50347900390625,
+            38.64885330200195,
+            406.0514831542969,
+            385.9942932128906
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/0028adf0e92c3da2_jpg.rf.48c97d30547a46e83abcbd1bf801c72f.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.41067779064178467,
+          "xyxy": [
+            182.40731811523438,
+            130.60836791992188,
+            247.84237670898438,
+            232.2371063232422
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.40595898032188416,
+          "xyxy": [
+            171.47215270996094,
+            111.16507720947266,
+            254.92355346679688,
+            307.75274658203125
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/00347cbbeed4bedb_jpg.rf.aa19c9a7a22d76f8539ca12ac7cb82d5.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.27336153388023376,
+          "xyxy": [
+            104.78409576416016,
+            78.28779602050781,
+            127.01338958740234,
+            95.1175765991211
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.2719034254550934,
+          "xyxy": [
+            398.5143127441406,
+            247.2342071533203,
+            408.08917236328125,
+            260.2558898925781
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/004cc8de466969bc_jpg.rf.ca1ffa31f30a92a3987e689583983973.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.7974255084991455,
+          "xyxy": [
+            150.609375,
+            173.8991241455078,
+            265.8634338378906,
+            295.784423828125
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/006ce62a72df4dd4_jpg.rf.8f8e7b6e9a26a01be91ea1b7dc4011d2.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.36472442746162415,
+          "xyxy": [
+            273.6986389160156,
+            266.5862121582031,
+            297.6536560058594,
+            323.00927734375
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.28001606464385986,
+          "xyxy": [
+            318.47149658203125,
+            319.9234313964844,
+            329.261962890625,
+            339.0240173339844
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.2790100872516632,
+          "xyxy": [
+            219.9532470703125,
+            309.3535461425781,
+            239.91419982910156,
+            355.342041015625
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/006f6769070fc876_jpg.rf.bda2b07a999cd589936497151e0d009f.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.778569757938385,
+          "xyxy": [
+            34.97499084472656,
+            38.53340530395508,
+            413.3059997558594,
+            412.98822021484375
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.2508160173892975,
+          "xyxy": [
+            160.42665100097656,
+            42.83989334106445,
+            193.5303955078125,
+            97.9616928100586
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/007321d46c4b8ffe_jpg.rf.bdea1bdbdba77545bc506d5f7a6cd306.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.7153234481811523,
+          "xyxy": [
+            30.397735595703125,
+            69.54711151123047,
+            416.0,
+            282.82476806640625
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/0078fb03bcd9e384_jpg.rf.66436160110f8810912498e51e53f8ea.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.6098506450653076,
+          "xyxy": [
+            158.89971923828125,
+            219.2799835205078,
+            317.03411865234375,
+            377.3279724121094
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.5235424041748047,
+          "xyxy": [
+            139.63282775878906,
+            260.3630065917969,
+            185.27833557128906,
+            332.0662536621094
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.37522345781326294,
+          "xyxy": [
+            0.0989837646484375,
+            84.80349731445312,
+            99.0684814453125,
+            339.1822509765625
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.2844153046607971,
+          "xyxy": [
+            405.95513916015625,
+            187.7906036376953,
+            415.1156005859375,
+            210.7741241455078
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/0085fed0b90de5ba_jpg.rf.ace2ac82f6145bc68aef8c8a9cdd74bb.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.7402605414390564,
+          "xyxy": [
+            128.78553771972656,
+            123.9708251953125,
+            281.44122314453125,
+            270.7676086425781
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/00bbef88f4ee0a65_jpg.rf.fe5638a88671d9eda0175a3810aaa38a.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.847058892250061,
+          "xyxy": [
+            139.29481506347656,
+            33.24001693725586,
+            328.9088134765625,
+            403.35968017578125
+          ]
+        }
+      ]
+    },
+    {
+      "image": "./object_detection_Dataset/test/images/00ddd713b6f26a17_jpg.rf.0756de13413d353595f8a65e9300b032.jpg",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "Bird",
+          "confidence": 0.6708202958106995,
+          "xyxy": [
+            57.53912353515625,
+            45.238792419433594,
+            354.68890380859375,
+            410.5887756347656
+          ]
+        }
+      ]
+    }
+  ]
+}

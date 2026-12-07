@@ -1,0 +1,12 @@
+# CPU-oriented Ultralytics detector settings for the verified Roboflow YOLO dataset.
+dataset_config: detection.yaml
+model_weights: ../models/yolo/weights/yolo26n.pt
+imgsz: 320
+batch: 8
+epochs: 6
+patience: 3
+workers: 0
+seed: 42
+device: cpu
+save_period: 1
+run_name: phase5_yolo26n_cpu

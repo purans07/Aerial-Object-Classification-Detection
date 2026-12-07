@@ -1,0 +1,25 @@
+{
+  "weights": "IMAGENET1K_V2",
+  "pretrained": true,
+  "class_to_index": {
+    "bird": 0,
+    "drone": 1
+  },
+  "batch_size": 8,
+  "max_epochs": 15,
+  "seed": 42,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "scheduler": "ReduceLROnPlateau",
+  "scheduler_patience": 2,
+  "early_stopping_patience": 5,
+  "completed_epochs": 15,
+  "best_validation_checkpoint_epoch": 14,
+  "best_validation_loss": 0.0643,
+  "best_validation_accuracy": 0.991,
+  "training_and_evaluation_elapsed_seconds_across_sessions": 3058.739,
+  "elapsed_scope": "Two CPU process sessions through plotting and test evaluation; first session stopped after five completed epochs and was resumed.",
+  "stopped_reason": "maximum_epoch_limit_reached",
+  "total_parameters": 2226434,
+  "trainable_parameters": 2562
+}

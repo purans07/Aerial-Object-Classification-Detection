@@ -1,0 +1,11 @@
+[server]
+maxUploadSize = 15
+
+[browser]
+gatherUsageStats = false
+
+[theme.sidebar]
+backgroundColor = "#10243a"
+secondaryBackgroundColor = "#1e3a52"
+primaryColor = "#0f766e"
+textColor = "#f8fafc"

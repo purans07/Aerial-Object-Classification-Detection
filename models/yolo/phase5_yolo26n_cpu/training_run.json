@@ -1,0 +1,64 @@
+{
+  "model": "YOLO26n",
+  "pretrained_weights": "./models/yolo/weights/yolo26n.pt",
+  "data_yaml": "./config/detection.yaml",
+  "dataset_verification": {
+    "images": 3400,
+    "empty_labels": 81,
+    "invalid_rows": 0,
+    "path_errors": []
+  },
+  "dataset_annotation_caveat": "81 empty labels were previously visually screened and likely contain unlabeled targets; metrics are provisional.",
+  "settings": {
+    "imgsz": 320,
+    "batch": 8,
+    "epochs": 6,
+    "patience": 3,
+    "workers": 0,
+    "seed": 42,
+    "device": "cpu",
+    "save_period": 1,
+    "run_name": "phase5_yolo26n_cpu"
+  },
+  "training_sessions": [
+    {
+      "started_unix": 1796424919.705951,
+      "elapsed_seconds": 2506.4761231370067,
+      "status": "completed"
+    }
+  ],
+  "training_duration_seconds": 2506.4761231370067,
+  "completed_epochs": 6,
+  "evaluation": {
+    "model": "YOLO26n",
+    "checkpoint": "./models/yolo/phase5_yolo26n_cpu/weights/best.pt",
+    "evaluation_split": "test",
+    "test_images": 224,
+    "precision": 0.871141127553863,
+    "recall": 0.7530014124293786,
+    "map50": 0.8216040253899763,
+    "map50_95": 0.5255315513885856,
+    "per_class": {
+      "Bird": {
+        "class_id": 0,
+        "precision": 0.8587037407512306,
+        "recall": 0.6101694915254238,
+        "map50": 0.7332037668732454,
+        "map50_95": 0.45399094800119527
+      },
+      "drone": {
+        "class_id": 1,
+        "precision": 0.8835785143564954,
+        "recall": 0.8958333333333334,
+        "map50": 0.9100042839067074,
+        "map50_95": 0.5970721547759757
+      }
+    },
+    "inference_ms_per_image": 33.22219667877237,
+    "checkpoint_size_bytes": 5416830,
+    "checkpoint_size_mb": 5.165891647338867,
+    "confusion_matrix": "./reports/yolo/evaluation/confusion_matrix.png",
+    "annotation_quality_warning": "Provisional: test split includes 9 empty label files among images previously visually screened as likely containing targets.",
+    "test_used_for_training_or_selection": false
+  }
+}

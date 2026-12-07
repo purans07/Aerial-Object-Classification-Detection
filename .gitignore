@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.py[cod]
+*.log
+*.tmp
+.streamlit/secrets.toml
+
+# Original datasets and downloaded archives stay local.
+/classification_dataset/
+/object_detection_Dataset/
+/*Dataset*.zip
+
+# Keep the inference checkpoints used by the app; omit intermediate/recovery weights.
+/models/**/*.pt
+/models/**/*.pth
+!/models/custom_cnn/best_model.pth
+!/models/mobilenet_v2/best_model.pth
+!/models/yolo/phase5_yolo26n_cpu/weights/best.pt
+/models/yolo/detect_run*/
+/models/yolo/phase5_yolo26n_cpu/*.jpg
+
+# Omit dataset-derived sample images and the source brief document.
+/reports/yolo/evaluation/val_batch*.jpg
+/reports/yolo/sample_predictions/*.jpg
+/reports/figures/yolo/*.jpg
+/Project Title (2).docx

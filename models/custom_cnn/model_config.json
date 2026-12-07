@@ -1,0 +1,39 @@
+{
+  "architecture": {
+    "block_dropout": 0.1,
+    "channels": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "head_dropout": 0.35,
+    "num_classes": 2
+  },
+  "class_to_index": {
+    "bird": 0,
+    "drone": 1
+  },
+  "dataset_root": "./classification_dataset",
+  "device": "cpu",
+  "image_size": 224,
+  "index_to_class": {
+    "0": "bird",
+    "1": "drone"
+  },
+  "seed": 42,
+  "training": {
+    "batch_size": 16,
+    "checkpoint_dir": "../models/custom_cnn",
+    "early_stopping_patience": 5,
+    "epochs": 30,
+    "learning_rate": 0.001,
+    "min_delta": 0.0,
+    "num_threads": 4,
+    "scheduler": {
+      "factor": 0.5,
+      "min_lr": 1e-06,
+      "patience": 2
+    }
+  }
+}

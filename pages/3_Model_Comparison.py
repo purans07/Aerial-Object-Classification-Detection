@@ -1,0 +1,25 @@
+import json
+from pathlib import Path
+import streamlit as st
+from src.utils import PROJECT_ROOT
+st.set_page_config(page_title='Model Comparison',page_icon='📊',layout='wide')
+st.title('📊 Model Comparison')
+st.write('Classification accuracy and object-detection metrics are shown in separate sections; they measure different tasks.')
+def read_json(path): return json.loads(Path(path).read_text())
+cnn=read_json(PROJECT_ROOT/'reports/custom_cnn_evaluation.json')
+mobile=read_json(PROJECT_ROOT/'reports/mobilenet_evaluation.json')
+yolo=read_json(PROJECT_ROOT/'reports/yolo/evaluation.json')
+st.subheader('Image classification — held-out test split')
+a,b,c=st.columns(3)
+a.metric('Custom CNN accuracy',f"{cnn['accuracy']:.2%}")
+b.metric('MobileNetV2 accuracy',f"{mobile['accuracy']:.2%}")
+c.metric('MobileNetV2 macro F1',f"{mobile['macro_average']['f1_score']:.2%}")
+st.bar_chart({'Custom CNN':cnn['accuracy'],'MobileNetV2':mobile['accuracy']})
+st.subheader('Object detection — held-out test split')
+a,b,c,d=st.columns(4)
+a.metric('Precision',f"{yolo['precision']:.2%}");b.metric('Recall',f"{yolo['recall']:.2%}")
+c.metric('mAP@50',f"{yolo['map50']:.2%}");d.metric('mAP@50–95',f"{yolo['map50_95']:.2%}")
+st.bar_chart({'Precision':yolo['precision'],'Recall':yolo['recall'],'mAP@50':yolo['map50'],'mAP@50–95':yolo['map50_95']})
+st.warning('YOLO metrics are provisional: 81 empty annotation files remain under review, including 9 in the test split.')
+st.subheader('YOLO per-class metrics')
+st.dataframe([{'Class':name,**{k:f"{row[k]:.2%}" for k in ('precision','recall','map50','map50_95')}} for name,row in yolo['per_class'].items()],use_container_width=True,hide_index=True)

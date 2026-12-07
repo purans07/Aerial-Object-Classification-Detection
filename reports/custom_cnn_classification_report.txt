@@ -1,0 +1,7 @@
+Classification Report
+
+Class          Precision      Recall    F1-score   Support
+Bird              0.8750      0.8678      0.8714       121
+Drone             0.8316      0.8404      0.8360        94
+Accuracy                                  0.8558       215
+Macro avg         0.8533      0.8541      0.8537       215

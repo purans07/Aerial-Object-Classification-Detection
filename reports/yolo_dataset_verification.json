@@ -1,0 +1,53 @@
+{
+  "dataset_root": "./object_detection_Dataset",
+  "class_names": [
+    "Bird",
+    "drone"
+  ],
+  "class_ids": [
+    0,
+    1
+  ],
+  "splits": {
+    "train": {
+      "split": "train",
+      "images": 2728,
+      "labels": 2728,
+      "missing_labels": 0,
+      "missing_images": 0,
+      "corrupt_images": 0,
+      "invalid_label_rows": 0,
+      "empty_labels": 66,
+      "boxes": 3923
+    },
+    "valid": {
+      "split": "valid",
+      "images": 448,
+      "labels": 448,
+      "missing_labels": 0,
+      "missing_images": 0,
+      "corrupt_images": 0,
+      "invalid_label_rows": 0,
+      "empty_labels": 6,
+      "boxes": 663
+    },
+    "test": {
+      "split": "test",
+      "images": 224,
+      "labels": 224,
+      "missing_labels": 0,
+      "missing_images": 0,
+      "corrupt_images": 0,
+      "invalid_label_rows": 0,
+      "empty_labels": 9,
+      "boxes": 273
+    }
+  },
+  "invalid_rows": [],
+  "corrupt_images": [],
+  "path_errors": [],
+  "exact_cross_split_duplicate_image_hash_groups": 0,
+  "duplicate_check": "SHA-256 across all 3,400 images; no byte-identical images found across splits. Perceptual near-duplicates were not tested.",
+  "semantic_caveat": "81 empty labels (66 train, 6 valid, 9 test) were previously visually screened and appear to show drones or drone-related objects. Their negative-label semantics are unconfirmed.",
+  "split_count_caveat": "Detection split totals (2728/448/224) differ from the project brief totals (2662/442/215)."
+}

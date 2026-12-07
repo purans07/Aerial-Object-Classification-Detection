@@ -1,0 +1,44 @@
+project:
+  name: Aerial Object Classification & Detection
+  seed: 42
+  device: cpu
+classification:
+  dataset_root: ../classification_dataset
+  image_size: 224
+  batch_size: 32
+  num_workers: 0
+  class_to_index:
+    bird: 0
+    drone: 1
+  normalization:
+    scale: 1/255
+  augmentation:
+    train_only: true
+    rotation_degrees: 12
+    horizontal_flip_probability: 0.5
+    zoom_scale: [0.9, 1.1]
+    translation_fraction: 0.08
+    brightness: 0.18
+detection:
+  dataset_root: ../object_detection_Dataset
+  config_path: detection.yaml
+  class_names: [Bird, drone]
+  allow_empty_labels: true
+
+model:
+  num_classes: 2
+  channels: [32, 64, 128, 256]
+  block_dropout: 0.1
+  head_dropout: 0.35
+training:
+  batch_size: 16
+  epochs: 30
+  learning_rate: 0.001
+  early_stopping_patience: 5
+  min_delta: 0.0
+  num_threads: 4
+  checkpoint_dir: ../models/custom_cnn
+  scheduler:
+    factor: 0.5
+    patience: 2
+    min_lr: 0.000001

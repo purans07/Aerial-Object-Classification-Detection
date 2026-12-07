@@ -1,0 +1,14 @@
+# CPU-capable dependencies. Intel macOS uses the last official x86_64 PyTorch wheel pair; NumPy stays below 2 for TensorFlow 2.16 compatibility.
+numpy>=1.24,<2
+Pillow>=10,<13
+matplotlib>=3.7,<4
+PyYAML>=6,<7
+opencv-python>=4.7,<4.12
+torch==2.2.2; platform_system == "Darwin" and platform_machine == "x86_64"
+torchvision==0.17.2; platform_system == "Darwin" and platform_machine == "x86_64"
+torch>=2.2,<3; platform_system != "Darwin" or platform_machine != "x86_64"
+torchvision>=0.17,<1; platform_system != "Darwin" or platform_machine != "x86_64"
+pytest>=8,<9
+ultralytics>=8.2,<9
+jupyterlab>=4,<5
+streamlit>=1.40,<2
