@@ -14,7 +14,7 @@ This Labmentix internship project provides two local computer-vision workflows f
 
 ## Contents
 
-- [Application preview](#application-preview)
+- [Application Screenshots](#application-screenshots)
 - [Project overview](#project-overview)
 - [Features](#features)
 - [Architecture](#architecture)
@@ -31,11 +31,19 @@ This Labmentix internship project provides two local computer-vision workflows f
 - [Repository structure](#repository-structure)
 - [Project information](#project-information)
 
-## Application preview
+## Application Screenshots
 
-The running application was visually inspected across its nine pages. The browser-control interface used for that inspection returned transient previews but did not provide a supported way to export them into repository files. **No screenshot files are currently included.** The Settings page also displays the local project directory, so that view needs to be cropped or redacted before it is published.
+These screenshots show the AerialVision AI interface and its current dataset and evaluation views. Select an image to open it at full size.
 
-See [`docs/screenshots/README.md`](docs/screenshots/README.md) for the exact capture checklist, recommended filenames, viewport, and privacy guidance. The repository does not link to placeholder images.
+| Overview | Image classification |
+|:---:|:---:|
+| [![AerialVision AI overview dashboard](docs/screenshots/01-overview.png)](docs/screenshots/01-overview.png)<br><sub>Dataset totals, split summaries, review progress, and model availability.</sub> | [![Bird and Drone image classification page](docs/screenshots/02-classification.png)](docs/screenshots/02-classification.png)<br><sub>Upload an image for MobileNetV2 Bird/Drone classification.</sub> |
+| Object detection | Annotation review |
+| [![YOLO26n object detection page](docs/screenshots/03-object-detection.png)](docs/screenshots/03-object-detection.png)<br><sub>Run YOLO26n inference and inspect detection settings and results.</sub> | [![YOLO annotation human review page](docs/screenshots/04-annotation-review.png)](docs/screenshots/04-annotation-review.png)<br><sub>Review empty-label cases with human decisions kept separate from AI screening.</sub> |
+| Dataset explorer | Model performance |
+| [![Classification and detection dataset explorer](docs/screenshots/05-dataset-explorer.png)](docs/screenshots/05-dataset-explorer.png)<br><sub>Explore image counts, class balance, and dataset splits.</sub> | [![Saved model evaluation dashboard](docs/screenshots/06-model-performance.png)](docs/screenshots/06-model-performance.png)<br><sub>View saved classification metrics, curves, and confusion matrices.</sub> |
+
+Model status and metrics are documented in [Models and measured results](#models-and-measured-results). YOLO26n test metrics remain provisional while the empty test annotations await human review. See [`docs/screenshots/README.md`](docs/screenshots/README.md) for capture and privacy guidance for other pages.
 
 ## Project overview
 
@@ -268,7 +276,7 @@ See [`docs/project_workflow.md`](docs/project_workflow.md) for phase details and
 ### Possible future improvements
 
 - Complete human review of all 81 empty annotations, with priority on the nine test cases, then re-evaluate on a separately governed test set if labels change.
-- Capture and publish privacy-safe screenshots of all nine pages after removing the local project directory from the Settings view.
+- Capture the remaining Prediction History, Reports, and Settings pages if a complete nine-page gallery is needed; crop or redact the local project directory in Settings before publishing.
 - Verify upload, annotated PNG download, and session-history display in a normal browser session.
 - Assess model generalization on additional independently sourced and appropriately licensed aerial imagery.
 
@@ -280,7 +288,7 @@ See [`docs/project_workflow.md`](docs/project_workflow.md) for phase details and
 ├── assets/                         # AerialVision logo
 ├── config/                         # Classification and YOLO configuration
 ├── docs/                           # Architecture, setup, data, model, and workflow guides
-│   └── screenshots/                # Capture instructions; image exports are pending
+│   └── screenshots/                # Six application screenshots and capture guidance
 ├── models/                         # Small best inference checkpoints and run metadata
 ├── notebooks/                      # Dataset exploration notebook
 ├── pages/                          # Nine Streamlit destinations
