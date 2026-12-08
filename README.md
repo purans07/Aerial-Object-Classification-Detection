@@ -1,40 +1,181 @@
-# AerialVision AI — Aerial Object Classification & Detection
+# Aerial Object Classification & Detection
 
-A CPU-friendly computer-vision project for classifying aerial images as **Bird** or **Drone** and detecting those objects with bounding boxes. The local Streamlit application is branded **AerialVision AI — Aerial Intelligence & Object Detection Platform**.
+**AerialVision AI**<br>
+*AI-Powered Aerial Image Classification and Object Detection Platform*
 
-## Application features
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/release/python-3120/)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![PyTorch](https://img.shields.io/badge/ML-PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Repository](https://img.shields.io/github/last-commit/purans07/Aerial-Object-Classification-Detection)](https://github.com/purans07/Aerial-Object-Classification-Detection)
 
-- **Overview:** Actual dataset counts, model availability, saved test metrics, review progress, and quick actions.
-- **Classification:** MobileNetV2 returns the predicted class, confidence, and Bird/Drone probabilities.
-- **Object Detection:** YOLO26n returns boxes, class labels, confidence values, object counts, original/annotated previews, and a PNG download.
-- **Annotation Review:** Full-resolution source image, read-only source label, filters, navigation, validated box entry, and separate corrected-label storage. No AI result is auto-approved.
-- **Dataset Explorer:** Live split/class counts, empty-label and annotation counts, dataset samples, and image-dimension visualizations.
-- **Model Performance:** Saved evaluation metrics, confusion matrices, and training curves for Custom CNN, MobileNetV2, and YOLO26n.
-- **Prediction History:** Up to 50 session-local events with compact previews; history is not persisted to disk.
-- **Reports:** Browse/download existing dataset, preprocessing, classification, detection, and annotation-review reports.
-- **Settings:** Configure the default detection confidence threshold and review environment information.
-- Images stay on this machine; the app does not send uploads to an external service. Image uploads are limited to 15 MB.
+This Labmentix internship project provides two local computer-vision workflows for aerial imagery: classify an image as **Bird** or **Drone**, and detect Bird/Drone objects with bounding boxes. A Streamlit application brings inference, dataset exploration, model evaluation, report access, and human review of questionable YOLO labels into one workspace.
 
-## Project structure
+> **Evaluation caveat:** YOLO26n test results are provisional. The 224-image test split contains nine empty annotation files, and all 81 empty labels in the dataset remain pending human review. No AI screening decision has been accepted as a human annotation.
 
-```text
-app.py                          Streamlit home page and navigation
-pages/                          Overview and eight task-specific workspaces
-src/app_utils.py                Upload validation, PNG downloads, session history
-src/ui_components.py            Shared design system and measured dataset counts
-src/inference.py                CPU model loading and inference adapters
-src/mobilenet_model.py          Existing MobileNetV2 architecture/preprocessing
-src/yolo_pipeline.py            Existing YOLO model and result helpers
-models/custom_cnn/              Existing Custom CNN checkpoints
-models/mobilenet_v2/            Existing MobileNetV2 checkpoints
-models/yolo/phase5_yolo26n_cpu/ Existing YOLO26n checkpoints and training logs
-reports/                        Evaluation JSON, Markdown, and figures
-config/                         Model and dataset configuration
+## Contents
+
+- [Application preview](#application-preview)
+- [Project overview](#project-overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Datasets](#datasets)
+- [Models and measured results](#models-and-measured-results)
+- [Installation](#installation)
+- [Configure local datasets](#configure-local-datasets)
+- [Run AerialVision AI](#run-aerialvision-ai)
+- [Run tests](#run-tests)
+- [Human annotation review](#human-annotation-review)
+- [Project workflow](#project-workflow)
+- [Limitations and future work](#limitations-and-future-work)
+- [Repository structure](#repository-structure)
+- [Project information](#project-information)
+
+## Application preview
+
+The running application was visually inspected across its nine pages. The browser-control interface used for that inspection returned transient previews but did not provide a supported way to export them into repository files. **No screenshot files are currently included.** The Settings page also displays the local project directory, so that view needs to be cropped or redacted before it is published.
+
+See [`docs/screenshots/README.md`](docs/screenshots/README.md) for the exact capture checklist, recommended filenames, viewport, and privacy guidance. The repository does not link to placeholder images.
+
+## Project overview
+
+Aerial images can contain small objects, changing viewpoints, and cluttered backgrounds. This project explores two related but distinct tasks:
+
+1. **Image classification** assigns one label to a complete image: Bird or Drone.
+2. **Object detection** finds zero or more objects in an image and returns a class and bounding box for each detection.
+
+Classification provides a simple whole-image decision. Detection adds object location and can return multiple objects. Both workflows accept a user image in the local application and run using saved checkpoints on CPU. They complement each other, but their metrics are not directly comparable because they measure different tasks.
+
+## Features
+
+### Implemented
+
+- Nine-section Streamlit workspace: Overview, Classification, Object Detection, Annotation Review, Dataset Explorer, Model Performance, Prediction History, Reports, and Settings.
+- JPG, JPEG, and PNG upload validation, RGB conversion, local inference, and a 15 MB upload limit.
+- MobileNetV2 Bird/Drone classification with per-class probabilities and confidence.
+- YOLO26n detections with class, confidence, box coordinates, annotated preview, and PNG download.
+- Session-only prediction history (up to 50 entries); history and image previews are not written to disk.
+- Dataset split, class, image-dimension, and YOLO annotation exploration using local data and saved figures.
+- Human review queue for the 81 empty YOLO label files. Review decisions and corrected label copies are stored separately from the source dataset.
+- Saved evaluation reports, figures, training histories, and model availability summaries.
+- CPU-compatible inference and training scripts.
+
+### Partially verified in a live browser
+
+Automated tests cover the route rendering and the real-image inference/render/download helpers. Live browser navigation and responsive layouts were inspected. The native browser file chooser did not register a local upload during browser automation, so the full browser upload-to-download interaction has **not** been verified end to end. AppTest and backend inference tests are not presented as proof of that browser interaction. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for the verification record.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User] --> UI[Streamlit application]
+    UI --> UP[Image upload and file validation]
+    UP --> RGB[Decode, EXIF orientation, RGB conversion]
+    RGB --> TASK{Selected workflow}
+    TASK -->|Classification| PRE[224 px MobileNetV2 evaluation transform]
+    PRE --> MOB[Saved MobileNetV2 checkpoint]
+    MOB --> CLS[Bird or Drone probabilities]
+    TASK -->|Detection| YOLO[Saved YOLO26n checkpoint]
+    YOLO --> DET[Class, confidence, bounding boxes]
+    CLS --> OUT[Results and session history]
+    DET --> OUT
+    DET --> PNG[Annotated preview and PNG download]
+    DATA[Local datasets] --> EXP[Dataset inspection and exploration]
+    DATA --> REVIEW[81-case human annotation queue]
+    REVIEW --> CORR[Human-confirmed copies by split]
+    DATA -. source images and labels stay read-only .-> REVIEW
+    REPORTS[Saved evaluation and audit reports] --> UI
 ```
 
-## Environment setup
+The full component and data-flow description is in [`docs/architecture.md`](docs/architecture.md).
 
-Create a Python 3.12 virtual environment. On CPU-only systems, install dependencies from the project requirements:
+## Technology stack
+
+The list below reflects project dependencies and implementation imports; it does not imply that every library is required by every page.
+
+| Technology | Use in this project |
+|---|---|
+| Python 3.12 | Tested runtime and project scripts |
+| Streamlit | Multipage local application and interactive controls |
+| PyTorch | Custom CNN, MobileNetV2, checkpoint loading, and CPU inference |
+| TorchVision | ImageNet MobileNetV2 weights and image transforms |
+| Ultralytics | YOLO26n model loading, prediction, training, and validation |
+| Pillow | Image decoding, RGB conversion, previews, and annotation images |
+| OpenCV | Computer-vision dependency used by the detection stack |
+| NumPy | Numeric support and deterministic seeding |
+| Pandas | Tables and chart data in the application |
+| Matplotlib | Training, evaluation, and dataset figures |
+| PyYAML | Project and YOLO configuration files |
+| JupyterLab | Dataset exploration notebook |
+| pytest | Automated tests |
+
+TensorFlow/Keras and scikit-learn are not direct dependencies in the current `requirements.txt` or application modules.
+
+## Datasets
+
+The original datasets are local-only and are **not committed to this repository**. The counts below come from the project’s dataset inspection and verification records.
+
+### Classification dataset
+
+| Split | Images |
+|---|---:|
+| Training | 2,662 |
+| Validation | 442 |
+| Testing | 215 |
+| **Total** | **3,319** |
+
+Classes are Bird and Drone. Dataset loading preserves the existing splits; preprocessing uses RGB images, a 224 × 224 model input, and the mapping Bird = 0, Drone = 1. Training augmentation is restricted to training samples.
+
+Expected layout:
+
+```text
+classification_dataset/
+├── train/{bird,drone}/
+├── valid/{bird,drone}/
+└── test/{bird,drone}/
+```
+
+### Object-detection dataset
+
+| Split | Images |
+|---|---:|
+| Training | 2,728 |
+| Validation | 448 |
+| Testing | 224 |
+| **Total** | **3,400** |
+
+Expected layout:
+
+```text
+object_detection_Dataset/
+├── train/{images,labels}/
+├── valid/{images,labels}/
+└── test/{images,labels}/
+```
+
+Each image is paired by basename with a `.txt` label file. Non-empty YOLO rows use `class_id x_center y_center width height`; coordinates and dimensions are normalized to `[0, 1]`. The checked configuration maps class ID 0 to `Bird` and class ID 1 to `drone`.
+
+**Annotation caveat:** 81 labels are empty: 66 train, 6 validation, and 9 test. Empty files can represent real negative images or missing annotations. AI visual screening is context only. Human review is still 0/81, and no corrected labels are approved. The detection evaluation is provisional, especially because nine empty files are in the test split. See [`docs/dataset_guide.md`](docs/dataset_guide.md) and the audit reports under `reports/yolo/annotation_audit/`.
+
+No dataset source URL or usage license is asserted here. Obtain the datasets and permissions independently; do not commit the original image or label folders.
+
+## Models and measured results
+
+Metrics below are copied from the saved evaluation JSON files. Classification and detection metrics describe different tasks. The YOLO figures are subject to the empty-label caveat above.
+
+| Model | Task and status | Held-out test results |
+|---|---|---|
+| Custom CNN | Bird/Drone classification; 30 epochs completed | Accuracy 85.58%; macro precision 85.33%; macro recall 85.41%; macro F1 85.37% |
+| MobileNetV2 | ImageNet-pretrained transfer learning; 15 epochs completed, best validation-loss checkpoint at epoch 14 | Accuracy 97.21%; macro precision 97.16%; macro recall 97.16%; macro F1 97.16% |
+| YOLO26n | Bird/Drone object detection; six epochs completed | Precision 87.11%; recall 75.30%; mAP@50 82.16%; mAP@50–95 52.55% — **provisional** |
+
+Classification tests each use the original 215-image test split. YOLO evaluation uses the original 224-image test split after model selection; the saved report records that test data was not used for training or selection. YOLO CPU inference was recorded at 33.22 ms/image with a 5.17 MiB best checkpoint.
+
+The MobileNetV2 run was resumed after five completed epochs and then finished its 15-epoch target. Its training history, model configuration, evaluation, and checkpoint are present; it is **not incomplete** in the current repository. Details and per-class results are in [`docs/model_documentation.md`](docs/model_documentation.md) and the JSON reports under `reports/`.
+
+## Installation
+
+Python 3.12 is the project’s verified environment. The project was tested on an Intel macOS machine with CPU execution. The requirements file pins the Intel macOS PyTorch/TorchVision pair and uses compatible ranges on other platforms; those other platforms have not been validated in this environment.
 
 ```bash
 git clone https://github.com/purans07/Aerial-Object-Classification-Detection.git
@@ -44,78 +185,116 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Streamlit 1.60.0, PyTorch 2.2.2, torchvision 0.17.2, Ultralytics 8.4.226, Pillow, and Matplotlib were available in the verified environment. `requirements.txt` includes the Streamlit dependency and Intel-compatible PyTorch pins.
+The active test environment used Python 3.12.11, PyTorch 2.2.2, TorchVision 0.17.2, Ultralytics 8.4.226, Streamlit 1.60.0, and pytest 8.4.2. See [`docs/installation.md`](docs/installation.md) for platform notes, checkpoint requirements, and troubleshooting.
 
-## Launch the application
+## Configure local datasets
+
+The app’s saved inference checkpoints are in the repository. Training, preprocessing, and dataset-exploration workflows additionally require the original datasets to be obtained separately and placed at the expected project-root paths shown above.
+
+- `config/config.yaml` contains the classification dataset root, image size, class mapping, and preprocessing/training settings.
+- `config/detection.yaml` contains the verified YOLO split paths, class IDs, and class names.
+- `config/yolo_training.yaml` contains the CPU-oriented detector training parameters.
+
+The current app pages, data-exploration defaults, and MobileNetV2 training script expect the dataset folders beside `app.py`. The Custom CNN and YOLO training paths also read configuration values. Changing a YAML path alone does not redirect every app page. Keep the default locations, or update the relevant path constants/configuration together and validate them before data work. Do not change the original dataset files. Detailed setup is in [`docs/dataset_guide.md`](docs/dataset_guide.md).
+
+## Run AerialVision AI
+
+From the repository root with the virtual environment activated:
 
 ```bash
-source .venv/bin/activate
 python -m streamlit run app.py
 ```
 
-Open [http://localhost:8501](http://localhost:8501). Navigate from the dark navy sidebar: Overview, Classification, Object Detection, Annotation Review, Dataset Explorer, Model Performance, Prediction History, Reports, and Settings.
+Open the local URL printed by Streamlit (normally [http://localhost:8501](http://localhost:8501)). The pages are:
 
-The original datasets are not stored in this repository. Place the extracted `classification_dataset/` and `object_detection_Dataset/` folders in the project root before running preprocessing or YOLO dataset validation. Best inference checkpoints are included; training history and evaluation reports are also provided.
+| Page | Purpose |
+|---|---|
+| Overview | Local dataset counts, saved metrics, model availability, and review progress |
+| Classification | MobileNetV2 Bird/Drone prediction and class probabilities |
+| Object Detection | YOLO26n boxes, confidence values, annotated image, and PNG download |
+| Annotation Review | Human decisions for the empty-label queue; corrections stay in separate split folders |
+| Dataset Explorer | Split counts, class balance, annotations, samples, and dimensions |
+| Model Performance | Saved evaluation summaries, training curves, per-class results, and confusion matrices |
+| Prediction History | Session-local predictions and previews |
+| Reports | Browse and download reports already present in the local repository |
+| Settings | Default detection confidence and runtime information |
 
-## Use image classification
+Classification and detection use the checkpoints included under `models/`. Inference is CPU-based; it does not train models. Image uploads remain local to the app process.
 
-1. Open **Image Classification**.
-2. Upload a JPG, JPEG, or PNG image smaller than 15 MB.
-3. The app loads `models/mobilenet_v2/best_model.pth` on CPU and applies the same MobileNetV2 ImageNet resize, center crop, and normalization used for validation/test inference.
-4. Review the prediction, confidence, and both class probabilities.
-
-The MobileNetV2 checkpoint is loaded once per Streamlit process via `st.cache_resource`; no training or weight changes occur.
-
-## Use object detection
-
-1. Open **Object Detection**.
-2. Upload an aerial JPG, JPEG, or PNG and adjust the confidence threshold.
-3. The app loads `models/yolo/phase5_yolo26n_cpu/weights/best.pt` on CPU.
-4. Review original and annotated images, Bird/Drone counts, labels, confidence, and box coordinates.
-5. Select **Download annotated image** to save a PNG.
-
-The annotation image download is generated in memory. A detection result with no boxes is shown as an informational message. Prediction history keeps a small preview in session memory only.
-
-## Model comparison and measured metrics
-
-Classification and detection metrics measure different tasks and are presented separately.
-
-| Model | Metric | Held-out test result |
-|---|---|---:|
-| Custom CNN | Accuracy | 85.58% |
-| MobileNetV2 | Accuracy | 97.21% |
-| MobileNetV2 | Macro F1 | 97.16% |
-| YOLO26n | Precision / Recall | 87.11% / 75.30% |
-| YOLO26n | mAP@50 / mAP@50–95 | 82.16% / 52.55% |
-
-The YOLO26n results use the 224-image test split, average CPU inference of 33.22 ms/image, and a 5.17 MiB best checkpoint. Detection metrics are provisional because the test split contains nine empty labels. Detailed results are in `reports/custom_cnn_evaluation.json`, `reports/mobilenet_evaluation.json`, and `reports/yolo/evaluation.json`. The app reads saved reports and does not run evaluation from the UI.
-
-## Datasets and limitations
-
-- Classification set: 3,319 images (train 2,662; validation 442; test 215), Bird=0 and Drone=1.
-- Detection set: 3,400 images (train 2,728; validation 448; test 224). The split totals differ from the project brief.
-- **81 YOLO label files are empty** (66 train, 6 validation, 9 test). Prior visual screening suggests some images may contain unlabeled objects. Detection metrics are therefore **provisional** until the annotations are reviewed. The app does not alter annotations.
-
-See `DATASET_INSPECTION_REPORT.md`, `reports/yolo_dataset_inspection.md`, and `PROJECT_STATUS.md` for audit details. The dashboard's Custom CNN metric is a saved benchmark; interactive image classification currently uses MobileNetV2.
-
-## Verification
-
-Run the full test suite with:
+## Run tests
 
 ```bash
 source .venv/bin/activate
-pytest -q
+python -m pytest -q
 ```
 
-The full automated route smoke test uses Streamlit AppTest to render all nine destinations. For actual file uploads, see the manual workflow below; AppTest does not drive the browser's file chooser.
+The current full suite result is **47 passed** (two third-party protobuf deprecation warnings). The suite covers preprocessing, model/checkpoint behavior, YOLO utilities, human-review utilities, Streamlit routes, and real-image inference workflows. See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for the latest verification record.
 
+## Human annotation review
 
-### Live verification status
+The audit identified 81 empty YOLO labels and paired each with an image. AI screening suggested possible missed objects in some images; it did not approve any label. The application’s review queue records a human decision, supports normalized YOLO box entry, validates class IDs and bounds, and saves confirmed copies under:
 
-The redesign uses a shared responsive CSS system and native Streamlit navigation. The 47-test suite and AppTest cover all nine routes; live Chrome checks covered Overview, Classification, the Object Detection empty state, Model Performance, and Annotation Review. Overview was viewed at desktop, tablet, and mobile widths, and Annotation Review was viewed at mobile width. The automated layout review showed the mobile review content reflowing cleanly.
+```text
+reports/yolo/annotation_audit/corrected_labels/<split>/
+```
 
-Chrome automation could not select a local image because the browser extension does not currently have file URL access. Consequently, live browser upload, annotated-image download, and history-after-upload remain unverified; AppTest and backend inference tests are not substitutes for this manual interaction. To finish that check, enable **Allow access to file URLs** in the ChatGPT browser extension settings, upload a local JPG/PNG on Object Detection, inspect the annotated preview, download the PNG, and confirm the event appears under Prediction History.
+The queue currently contains 66 train, 6 validation, and 9 test cases. **All 81 remain Pending; there are no human-confirmed negatives, missing-annotation corrections, or approved corrected label copies.** Original images and labels are read-only. Test-split annotations are kept separate. Because the nine empty test labels could affect measured precision, recall, and mAP, the current YOLO test metrics remain provisional.
 
-### Human annotation review status
+## Project workflow
 
-The separate queue currently contains 81 entries (66 train, 6 validation, 9 test), all Pending. No human decisions or corrected labels are recorded. AI visual screening is context only. The review interface writes approved annotations beneath `reports/yolo/annotation_audit/corrected_labels/<split>/`; the original dataset remains read-only. Detection test metrics remain provisional until human review addresses the nine empty test labels.
+| Workstream | Status |
+|---|---|
+| Dataset inspection and preprocessing | Complete |
+| Custom CNN training and classification evaluation | Complete |
+| MobileNetV2 transfer learning and evaluation | Complete (15 epochs) |
+| YOLO26n training and evaluation | Complete; metrics provisional pending human annotation review |
+| Streamlit application and responsive UI | Implemented; native browser upload/download flow remains to be manually verified |
+| Empty-annotation audit and review workflow | Prepared; human review not complete (0/81) |
+| Phase 9 | Not started |
+
+See [`docs/project_workflow.md`](docs/project_workflow.md) for phase details and artifacts.
+
+## Limitations and future work
+
+### Current limitations
+
+- Training and inference were performed on CPU; this is slower than a supported GPU setup for larger experiments.
+- The detector test set contains nine empty labels, and 81 empty labels overall remain pending human review. Detection metrics are provisional.
+- Dataset paths and files are local prerequisites for training, preprocessing, and dataset exploration. The repository does not provide datasets, dataset download links, or dataset licensing claims.
+- Live browser file selection/download was not completed by automation, despite automated upload/inference/render/download helper tests. Manually verify the browser workflow on the target machine.
+- Model quality has been evaluated on the supplied held-out splits only; broader external generalization has not been established.
+- No repository license file is present. Reuse rights for project materials and datasets should not be inferred from the absence of a license.
+
+### Possible future improvements
+
+- Complete human review of all 81 empty annotations, with priority on the nine test cases, then re-evaluate on a separately governed test set if labels change.
+- Capture and publish privacy-safe screenshots of all nine pages after removing the local project directory from the Settings view.
+- Verify upload, annotated PNG download, and session-history display in a normal browser session.
+- Assess model generalization on additional independently sourced and appropriately licensed aerial imagery.
+
+## Repository structure
+
+```text
+.
+├── app.py
+├── assets/                         # AerialVision logo
+├── config/                         # Classification and YOLO configuration
+├── docs/                           # Architecture, setup, data, model, and workflow guides
+│   └── screenshots/                # Capture instructions; image exports are pending
+├── models/                         # Small best inference checkpoints and run metadata
+├── notebooks/                      # Dataset exploration notebook
+├── pages/                          # Nine Streamlit destinations
+├── reports/                        # Saved metrics, audit records, and figures
+├── src/                            # Preprocessing, models, inference, validation, review
+├── tests/                          # pytest suite
+├── DATASET_INSPECTION_REPORT.md
+├── PROJECT_STATUS.md
+├── README.md
+└── requirements.txt
+```
+
+Dataset directories, downloaded archives, virtual environments, caches, secrets, YOLO recovery weights, and audit contact sheets are excluded by `.gitignore`. The small best inference checkpoints used by the app are included.
+
+## Project information
+
+This is a Labmentix internship project. The application is branded AerialVision AI. No author biography, contact information, or license is asserted in this repository.

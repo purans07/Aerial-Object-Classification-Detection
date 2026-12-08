@@ -1,6 +1,6 @@
 # Project Status
 
-**Current workstream:** AerialVision AI UI/UX redesign
+**Current workstream:** AerialVision AI GitHub documentation and presentation
 **Human annotation review:** Prepared; all 81 cases remain Pending. No human decisions or corrected labels are recorded.
 
 ## Dataset findings
@@ -127,3 +127,12 @@ The detector test metrics are provisional because 81 YOLO label files remain emp
 - Python compilation passed. Streamlit AppTest rendered all nine routes with no exceptions. Final full suite: **47 passed**, with two third-party protobuf deprecation warnings.
 - Live Chrome verification covered the Overview, Classification, Object Detection empty state, Model Performance, and Annotation Review pages. Overview was checked at desktop, tablet, and mobile widths; Annotation Review was also checked at mobile width. The page content reflowed without clipping in the captured mobile review view.
 - Browser upload/download was not completed: Chrome automation could not use the native file chooser because local file access is disabled for the browser extension. AppTest route checks and backend inference tests do not prove the live upload/download flow. Enable the extension's local file URL access and manually verify Object Detection upload, annotated preview, PNG download, and Prediction History before claiming that flow is browser-verified.
+
+## GitHub documentation and presentation (2026-12-08)
+
+- Reworked `README.md` with a project overview, features and verification status, technology stack, architecture diagram, dataset structures/counts, actual model evaluations, installation and launch instructions, test instructions, annotation-review state, workflow phases, limitations, and an accurate repository tree.
+- Added `docs/architecture.md`, `docs/installation.md`, `docs/dataset_guide.md`, `docs/model_documentation.md`, and `docs/project_workflow.md` based on the current source tree, configuration, saved checkpoints, training histories, and evaluation reports.
+- Added `docs/screenshots/README.md` with the page-by-page screenshot checklist and manual capture instructions. Live page screenshots were inspected in browser, but the browser-control tool did not provide a supported export into repository image files; no screenshot binaries are claimed. The Settings view exposes the local project path and must be cropped or redacted before a public screenshot is saved.
+- Confirmed MobileNetV2 history has 15 completed epochs and a saved test report. YOLO26n is trained/evaluated for six epochs; its test metrics are provisional because the empty annotation review remains 0/81.
+- Latest full suite before this documentation-only work: **47 passed**, with two protobuf deprecation warnings. Documentation verification and a fresh full-suite run follow these edits.
+- No dataset, model, checkpoint, ML source, or evaluation artifact was changed for this documentation work. Phase 9 remains not started; Phase 8 human review is not complete.
