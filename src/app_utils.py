@@ -15,13 +15,25 @@ def validate_upload(uploaded_file):
     from src.inference import upload_to_pil
     return upload_to_pil(data)
 
-def append_history(state, filename, model, classes, confidences, event_id=None):
+def image_preview_bytes(image, max_dimension=480):
+    """Return a compact local session thumbnail without retaining upload bytes."""
+    preview = image.convert('RGB').copy()
+    preview.thumbnail((max_dimension, max_dimension))
+    buffer = BytesIO()
+    preview.save(buffer, format='JPEG', quality=76, optimize=True)
+    return buffer.getvalue()
+
+def append_history(state, filename, model, classes, confidences, event_id=None, preview_image=None):
     history=state.setdefault('prediction_history',[])
     if event_id is not None and state.get('_last_prediction_event') == event_id:
+        if preview_image is not None and history:
+            history[0]['preview_jpeg'] = image_preview_bytes(preview_image)
         return history
     history.insert(0,{'timestamp':datetime.now(timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M:%S %Z'),
                       'filename':filename,'model':model,'classes':classes,'confidence':confidences,
                       'event_id':event_id})
+    if preview_image is not None:
+        history[0]['preview_jpeg'] = image_preview_bytes(preview_image)
     if event_id is not None: state['_last_prediction_event']=event_id
     del history[50:]
     return history
@@ -51,7 +63,8 @@ def run_detection_workflow(uploaded_file, model, confidence, session_state):
     classes=[d['class_name'] for d in detections]
     scores=[float(d['confidence']) for d in detections]
     event_id=uploaded_image_event_id(uploaded_file,'YOLO26n',float(confidence))
-    append_history(session_state,uploaded_file.name,'YOLO26n',classes,scores,event_id=event_id)
+    append_history(session_state,uploaded_file.name,'YOLO26n',classes,scores,event_id=event_id,
+                   preview_image=result['annotated_image'])
     return image,result
 
 def png_bytes(image: Image.Image) -> bytes:

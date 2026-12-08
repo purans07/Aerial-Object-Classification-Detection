@@ -1,35 +1,70 @@
+import pandas as pd
 import streamlit as st
-from src.app_utils import run_detection_workflow, png_bytes, history_rows
+
+from src.app_utils import png_bytes, run_detection_workflow
 from src.inference import load_yolo_model
+from src.ui_components import page_header
 from src.utils import PROJECT_ROOT
 
-st.set_page_config(page_title='Object Detection',page_icon='🎯',layout='wide')
-st.title('🎯 YOLO26n Object Detection')
-st.write('Detects Bird and Drone objects with bounding boxes, class names, and confidence scores.')
-@st.cache_resource(show_spinner='Loading YOLO26n on CPU…')
-def get_model(): return load_yolo_model(PROJECT_ROOT/'models/yolo/phase5_yolo26n_cpu/weights/best.pt')
-file=st.file_uploader('Choose an aerial image',type=['jpg','jpeg','png'],key='detection_upload')
-confidence=st.slider('Confidence threshold',0.05,0.95,0.25,0.05)
-if file:
- try:
-  with st.spinner('Detecting objects…'):
-   image,result=run_detection_workflow(file,get_model(),confidence,st.session_state)
-  left,right=st.columns(2)
-  with left: st.image(image,caption='Original image',use_container_width=True)
-  with right: st.image(result['annotated_image'],caption='YOLO26n detections',use_container_width=True)
-  detections=result['detections']; birds=sum(x['class_name'].lower()=='bird' for x in detections); drones=sum(x['class_name'].lower()=='drone' for x in detections)
-  c1,c2,c3=st.columns(3)
-  c1.metric('Total detections',len(detections));c2.metric('Birds',birds);c3.metric('Drones',drones)
-  if detections:
-   st.subheader('Detection details')
-   st.dataframe([{'Class':d['class_name'],'Confidence':f"{d['confidence']:.1%}",'Box (x1,y1,x2,y2)':', '.join(f'{v:.0f}' for v in d['xyxy'])} for d in detections],use_container_width=True,hide_index=True)
-  else: st.info('No detections met this confidence threshold. Try a lower threshold.')
-  st.download_button('Download annotated image',png_bytes(result['annotated_image']),file_name='aerial_detections.png',mime='image/png')
-  st.caption('Detection performance is provisional because 81 empty labels remain under review.')
- except Exception as exc: st.error(f'Could not process this image: {exc}')
-else: st.info('Choose an image above to begin.')
 
-history=st.session_state.get('prediction_history',[])
-if history:
- with st.expander('Session prediction history'):
-  st.dataframe(history_rows(history),use_container_width=True,hide_index=True)
+page_header(
+    "Object detection",
+    "Locate Bird and Drone objects, inspect confidence and coordinates, and export an annotated PNG.",
+    "Inference workspace",
+)
+st.markdown("<div class='av-callout'>YOLO26n runs locally on CPU. Results are model predictions; detection evaluation remains provisional while empty labels await human review.</div>", unsafe_allow_html=True)
+
+@st.cache_resource(show_spinner="Loading YOLO26n on CPU…")
+def get_model():
+    return load_yolo_model(PROJECT_ROOT / "models/yolo/phase5_yolo26n_cpu/weights/best.pt")
+
+file = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png"], key="detection_upload")
+confidence = st.slider("Confidence threshold", 0.05, 0.95, float(st.session_state.get("detection_default_confidence", 0.25)), 0.05, key="detection_confidence")
+
+if file is None:
+    st.info("Choose a JPG, JPEG, or PNG image to begin. Images up to 15 MB are supported.")
+else:
+    try:
+        with st.spinner("Running YOLO26n inference…"):
+            original, result = run_detection_workflow(file, get_model(), confidence, st.session_state)
+        detections = result["detections"]
+        birds = sum(item["class_name"].lower() == "bird" for item in detections)
+        drones = sum(item["class_name"].lower() == "drone" for item in detections)
+        left, right = st.columns(2)
+        with left:
+            st.markdown("#### Original image")
+            st.image(original, caption=f"{file.name} · {original.width} × {original.height}", width="stretch")
+        with right:
+            st.markdown("#### Annotated result")
+            st.image(result["annotated_image"], caption="YOLO26n prediction overlay", width="stretch")
+            st.download_button(
+                "Download annotated PNG",
+                png_bytes(result["annotated_image"]),
+                file_name="aerialvision_detections.png",
+                mime="image/png",
+                width="stretch",
+            )
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Detections", len(detections))
+        m2.metric("Bird", birds)
+        m3.metric("Drone", drones)
+        if detections:
+            st.markdown("#### Detection details")
+            details = [{
+                "Class": item["class_name"].title(),
+                "Confidence": item["confidence"],
+                "x1": round(item["xyxy"][0], 1), "y1": round(item["xyxy"][1], 1),
+                "x2": round(item["xyxy"][2], 1), "y2": round(item["xyxy"][3], 1),
+            } for item in detections]
+            st.dataframe(
+                pd.DataFrame(details), hide_index=True, width="stretch",
+                column_config={"Confidence": st.column_config.ProgressColumn("Confidence", format="%.1%", min_value=0, max_value=1)},
+            )
+        else:
+            st.info("No objects met this confidence threshold. Adjust the threshold to explore lower-confidence predictions.")
+    except (ValueError, OSError, RuntimeError, KeyError) as exc:
+        st.error(f"The image could not be processed: {exc}")
+
+with st.expander("Model and evaluation notes"):
+    st.write("YOLO26n · 320 px training size · CPU inference · Bird and Drone classes")
+    st.caption("Evaluation scores are provisional: 81 empty labels remain unresolved, including 9 in the held-out test split.")

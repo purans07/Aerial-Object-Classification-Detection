@@ -6,7 +6,7 @@ import pytest
 import torch
 from PIL import Image
 
-from src.app_utils import append_history, history_rows, png_bytes, validate_upload, run_detection_workflow
+from src.app_utils import append_history, history_rows, image_preview_bytes, png_bytes, validate_upload, run_detection_workflow
 from src.inference import load_mobilenet_checkpoint, load_yolo_model, predict_classification, predict_detection
 from src.utils import PROJECT_ROOT
 
@@ -18,8 +18,27 @@ def image():
 def test_streamlit_app_and_pages_import():
     import app
     assert app is not None
-    for filename in ('1_Image_Classification.py','2_Object_Detection.py','3_Model_Comparison.py'):
+    for filename in (
+        '0_Overview.py', '1_Image_Classification.py', '2_Object_Detection.py',
+        '3_Model_Comparison.py', '4_YOLO_Annotation_Review.py', '5_Dataset_Explorer.py',
+        '6_Prediction_History.py', '7_Reports.py', '8_Settings.py',
+    ):
         assert (PROJECT_ROOT/'pages'/filename).is_file()
+
+
+def test_all_navigation_routes_render_without_streamlit_exceptions():
+    from streamlit.testing.v1 import AppTest
+    routes = [
+        'pages/0_Overview.py', 'pages/1_Image_Classification.py',
+        'pages/2_Object_Detection.py', 'pages/3_Model_Comparison.py',
+        'pages/4_YOLO_Annotation_Review.py', 'pages/5_Dataset_Explorer.py',
+        'pages/6_Prediction_History.py', 'pages/7_Reports.py', 'pages/8_Settings.py',
+    ]
+    app = AppTest.from_file('app.py', default_timeout=30).run()
+    assert len(app.exception) == 0
+    for route in routes[1:]:
+        app.switch_page(route).run()
+        assert len(app.exception) == 0, f'{route}: {[exc.message for exc in app.exception]}'
 
 
 def test_checkpoint_loading_and_classification_inference():
@@ -54,6 +73,18 @@ def test_history_table_handles_classification_and_detection_shapes():
     rows=history_rows(state['prediction_history'])
     assert rows[0]['Confidence']=='88.0%'
     assert rows[1]['Confidence']=='97.0%'
+
+
+def test_session_history_stores_a_compact_image_preview():
+    image_bytes=image_preview_bytes(image())
+    with Image.open(BytesIO(image_bytes)) as preview:
+        assert preview.format=='JPEG'
+        assert preview.size==(96,64)
+    state={}
+    append_history(state,'bird.jpg','MobileNetV2',['Bird'],{'Bird':.97},event_id='one',preview_image=image())
+    append_history(state,'bird.jpg','MobileNetV2',['Bird'],{'Bird':.97},event_id='one',preview_image=image())
+    assert len(state['prediction_history'])==1
+    assert state['prediction_history'][0]['preview_jpeg']
 
 
 def test_real_detection_upload_render_download_and_history():

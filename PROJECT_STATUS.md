@@ -1,7 +1,7 @@
 # Project Status
 
-**Current phase:** Phase 6 — Streamlit implementation complete; live upload/download verification pending  
-**Next:** Manually verify object-detection upload, annotated-image download, and in-browser prediction history. Phase 6 remains incomplete until these browser steps succeed.
+**Current workstream:** AerialVision AI UI/UX redesign
+**Human annotation review:** Prepared; all 81 cases remain Pending. No human decisions or corrected labels are recorded.
 
 ## Dataset findings
 
@@ -112,3 +112,18 @@ Phase 4 classification is complete. No YOLO training or Streamlit deployment was
 ### Remaining limitation
 
 The detector test metrics are provisional because 81 YOLO label files remain empty and nine are in the test split. The original datasets and all trained checkpoints were preserved.
+
+## AerialVision AI UI/UX redesign (2026-12-08)
+
+- Replaced the starter home page with a branded Overview dashboard and sectioned sidebar navigation: Overview, Classification, Object Detection, Annotation Review, Dataset Explorer, Model Performance, Prediction History, Reports, and Settings.
+- Added a shared responsive design system with midnight navy navigation, readable selected state, light workspace, blue actions, consistent typography, cards, borders, and narrow-screen layout rules. Visible page labels use text and Material icons instead of emoji.
+- Reworked classification and detection workspaces while preserving the existing MobileNetV2 and YOLO26n loaders, CPU inference, upload validation, and annotated PNG download.
+- Added Dataset Explorer from extracted dataset folders, existing visualization files, and saved YOLO annotation verification data.
+- Model Performance reads only the saved evaluation JSON and figures. Missing reports display as unavailable; YOLO metrics retain the provisional warning.
+- Added a session history page with model filters and compact preview images. History remains in memory, capped at 50 entries, and is not written to disk.
+- Added reports browse/download and a supported detection confidence default. Theme switching and cross-task model selection are identified as unsupported.
+- Annotation Review now includes split/status filters, previous/next navigation, image zoom, a read-only source label, review history, validated coordinate entry, and confirmation before replacing/removing a separate corrected annotation. Decisions remain human-entered; AI screening is context only.
+- Declared pandas directly in `requirements.txt`; no package was installed during this change. No model training, architecture, checkpoints, evaluation reports, or original dataset files were modified.
+- Python compilation passed. Streamlit AppTest rendered all nine routes with no exceptions. Final full suite: **47 passed**, with two third-party protobuf deprecation warnings.
+- Live Chrome verification covered the Overview, Classification, Object Detection empty state, Model Performance, and Annotation Review pages. Overview was checked at desktop, tablet, and mobile widths; Annotation Review was also checked at mobile width. The page content reflowed without clipping in the captured mobile review view.
+- Browser upload/download was not completed: Chrome automation could not use the native file chooser because local file access is disabled for the browser extension. AppTest route checks and backend inference tests do not prove the live upload/download flow. Enable the extension's local file URL access and manually verify Object Detection upload, annotated preview, PNG download, and Prediction History before claiming that flow is browser-verified.

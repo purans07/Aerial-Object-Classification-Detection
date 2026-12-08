@@ -6,12 +6,23 @@ __pycache__/
 *.py[cod]
 *.log
 *.tmp
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.secrets/
 .streamlit/secrets.toml
+/uploads/
+/temp_uploads/
+/tmp_uploads/
 
 # Original datasets and downloaded archives stay local.
 /classification_dataset/
 /object_detection_Dataset/
-/*Dataset*.zip
+*.zip
 
 # Keep the inference checkpoints used by the app; omit intermediate/recovery weights.
 /models/**/*.pt
@@ -26,4 +37,5 @@ __pycache__/
 /reports/yolo/evaluation/val_batch*.jpg
 /reports/yolo/sample_predictions/*.jpg
 /reports/figures/yolo/*.jpg
+/reports/yolo/annotation_audit/contact_sheets/
 /Project Title (2).docx
