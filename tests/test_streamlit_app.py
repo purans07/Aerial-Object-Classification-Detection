@@ -41,6 +41,16 @@ def test_all_navigation_routes_render_without_streamlit_exceptions():
         assert len(app.exception) == 0, f'{route}: {[exc.message for exc in app.exception]}'
 
 
+def test_public_demo_overview_renders_local_review_notice(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv('AERIALVISION_MODE', 'public_demo')
+    app = AppTest.from_file('app.py', default_timeout=30).run()
+    assert len(app.exception) == 0, [exc.message for exc in app.exception]
+    assert any('Human Annotation Review is available only in the local application' in info.value for info in app.sidebar.info)
+    assert any('Public demo mode is active' in info.value for info in app.info)
+
+
 def test_checkpoint_loading_and_classification_inference():
     model=load_mobilenet_checkpoint()
     result=predict_classification(image(),model)

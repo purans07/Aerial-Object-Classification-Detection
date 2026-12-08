@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from src.dataset_validation import validate_yolo_dataset
@@ -55,6 +56,13 @@ def load_yolo_model(checkpoint: str | Path):
     checkpoint = Path(checkpoint).expanduser().resolve()
     if not checkpoint.is_file():
         raise FileNotFoundError(f"YOLO checkpoint does not exist: {checkpoint}")
+    cache_root = Path(tempfile.gettempdir()) / "aerialvision-cache"
+    ultralytics_cache = cache_root / "ultralytics"
+    matplotlib_cache = cache_root / "matplotlib"
+    ultralytics_cache.mkdir(parents=True, exist_ok=True)
+    matplotlib_cache.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("YOLO_CONFIG_DIR", str(ultralytics_cache))
+    os.environ.setdefault("MPLCONFIGDIR", str(matplotlib_cache))
     from ultralytics import YOLO
     return YOLO(str(checkpoint))
 

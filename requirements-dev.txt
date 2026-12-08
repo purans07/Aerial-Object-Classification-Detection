@@ -1,0 +1,4 @@
+# Local development and verification tools; not installed by Community Cloud.
+-r requirements.txt
+pytest==8.4.2
+jupyterlab==4.6.1

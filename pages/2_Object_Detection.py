@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from src.app_utils import png_bytes, run_detection_workflow
-from src.inference import load_yolo_model
+from src.app_mode import get_application_mode, model_error_message
 from src.ui_components import page_header
 from src.utils import PROJECT_ROOT
 
@@ -12,10 +12,14 @@ page_header(
     "Locate Bird and Drone objects, inspect confidence and coordinates, and export an annotated PNG.",
     "Inference workspace",
 )
-st.markdown("<div class='av-callout'>YOLO26n runs locally on CPU. Results are model predictions; detection evaluation remains provisional while empty labels await human review.</div>", unsafe_allow_html=True)
+public_demo = get_application_mode() == "public_demo"
+processing_notice = "Uploaded images are sent to this hosted app and processed on its CPU server." if public_demo else "YOLO26n runs locally on CPU."
+st.markdown(f"<div class='av-callout'>{processing_notice} Results are model predictions; detection evaluation remains provisional while empty labels await human review.</div>", unsafe_allow_html=True)
 
 @st.cache_resource(show_spinner="Loading YOLO26n on CPU…")
 def get_model():
+    from src.inference import load_yolo_model
+
     return load_yolo_model(PROJECT_ROOT / "models/yolo/phase5_yolo26n_cpu/weights/best.pt")
 
 file = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png"], key="detection_upload")
@@ -62,8 +66,15 @@ else:
             )
         else:
             st.info("No objects met this confidence threshold. Adjust the threshold to explore lower-confidence predictions.")
-    except (ValueError, OSError, RuntimeError, KeyError) as exc:
+    except FileNotFoundError as exc:
+        st.error(model_error_message("YOLO26n", exc, public_demo))
+    except ImportError as exc:
+        st.error(model_error_message("YOLO26n", exc, public_demo))
+    except ValueError as exc:
         st.error(f"The image could not be processed: {exc}")
+    except (OSError, RuntimeError, KeyError) as exc:
+        message = "The uploaded image or YOLO26n model could not be processed. Check the image and deployment logs." if public_demo else f"The image could not be processed: {exc}"
+        st.error(message)
 
 with st.expander("Model and evaluation notes"):
     st.write("YOLO26n · 320 px training size · CPU inference · Bird and Drone classes")

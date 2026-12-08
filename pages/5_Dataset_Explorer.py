@@ -1,9 +1,11 @@
+import csv
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 from PIL import Image
 
+from src.app_mode import get_application_mode
 from src.ui_components import dataset_counts, page_header
 from src.utils import PROJECT_ROOT
 
@@ -14,6 +16,18 @@ page_header(
     "Data",
 )
 counts = dataset_counts()
+classification_total = sum(sum(classes.values()) for classes in counts["classification"].values())
+detection_total = sum(split["images"] for split in counts["detection"].values())
+missing_datasets = []
+if classification_total == 0:
+    missing_datasets.append("classification")
+if detection_total == 0:
+    missing_datasets.append("object-detection")
+if missing_datasets:
+    if get_application_mode() == "public_demo":
+        st.info("The public demo does not include original dataset files. " + " and ".join(missing_datasets).capitalize() + " data counts and live samples are unavailable here; the full explorer remains available in the local application.")
+    else:
+        st.info("No images were found for " + " and ".join(missing_datasets) + " data at the configured project paths.")
 class_rows = []
 for split in ("train", "valid", "test"):
     class_rows.append({
@@ -48,7 +62,10 @@ with tab_det:
     st.markdown("#### Images and annotation coverage")
     st.bar_chart(det_df[["images", "empty_labels"]], color=["#2563eb", "#e69a3a"])
     st.dataframe(det_df, width="stretch")
-    st.warning("The 81 empty annotations are not automatically treated as confirmed negatives. The current human-review CSV has 81 pending rows and no approved corrections.")
+    review_csv = PROJECT_ROOT / "reports/yolo/annotation_audit/human_review.csv"
+    review_rows = list(csv.DictReader(review_csv.open(encoding="utf-8", newline=""))) if review_csv.is_file() else []
+    pending_reviews = sum(row.get("Human review status") == "Pending" for row in review_rows)
+    st.warning(f"Empty YOLO labels are not automatically treated as confirmed negatives. The saved review queue has {pending_reviews} pending decisions out of {len(review_rows)} cases.")
     try:
         import json
         verification = json.loads((PROJECT_ROOT / "reports/yolo_dataset_verification.json").read_text(encoding="utf-8"))
@@ -98,5 +115,8 @@ with tab_samples:
         st.info("No images are available in this split.")
 
 with st.expander("Dataset paths and interpretation"):
-    st.code(f"Classification: {PROJECT_ROOT / 'classification_dataset'}\nDetection: {PROJECT_ROOT / 'object_detection_Dataset'}")
+    if get_application_mode() == "public_demo":
+        st.caption("Absolute server paths are hidden in public demo mode. Original datasets are not bundled with this deployment.")
+    else:
+        st.code(f"Classification: {PROJECT_ROOT / 'classification_dataset'}\nDetection: {PROJECT_ROOT / 'object_detection_Dataset'}")
     st.caption("YOLO class IDs: 0 = Bird, 1 = Drone. Split directories are train, valid, and test.")

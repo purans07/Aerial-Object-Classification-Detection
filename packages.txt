@@ -1,0 +1,3 @@
+# OpenCV's opencv-python wheel needs these shared libraries on Debian Linux.
+libgl1
+libglib2.0-0

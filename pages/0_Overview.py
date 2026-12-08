@@ -5,17 +5,19 @@ import pandas as pd
 import streamlit as st
 
 from src.app_utils import history_rows
+from src.app_mode import get_application_mode
 from src.ui_components import dataset_counts, evaluation_json, local_card, page_header
 from src.utils import PROJECT_ROOT
 
 
 page_header(
     "Aerial intelligence, at a glance",
-    "A local workspace for aerial image classification, object detection, dataset review, and model evaluation.",
+    "A workspace for aerial image classification, object detection, dataset exploration, and model evaluation.",
     "Overview",
 )
 
 counts = dataset_counts()
+public_demo = get_application_mode() == "public_demo"
 classification_total = sum(sum(classes.values()) for classes in counts["classification"].values())
 detection_total = sum(split["images"] for split in counts["detection"].values())
 review_path = PROJECT_ROOT / "reports/yolo/annotation_audit/human_review.csv"
@@ -23,19 +25,34 @@ review_rows = list(csv.DictReader(review_path.open(encoding="utf-8", newline="")
 reviewed = sum(row.get("Human review status") != "Pending" for row in review_rows)
 pending = sum(row.get("Human review status") == "Pending" for row in review_rows)
 
+if public_demo:
+    st.info("Public demo mode is active. Human Annotation Review is available only in the local application. Uploaded images are sent to this hosted app for processing.")
+missing_datasets = []
+if classification_total == 0:
+    missing_datasets.append("classification")
+if detection_total == 0:
+    missing_datasets.append("object-detection")
+if missing_datasets:
+    missing_names = " and ".join(missing_datasets)
+    st.warning(f"The {missing_names} dataset files are not available in this deployment. Dataset counts are shown as zero; uploaded-image inference can still work when its model checkpoint loads.")
+
 a, b, c, d = st.columns(4)
 with a: local_card("Classification images", f"{classification_total:,}", "Bird and Drone · three saved splits")
 with b: local_card("Detection images", f"{detection_total:,}", "YOLO images paired with label files")
 with c: local_card("Object classes", "2", "Bird and Drone")
-with d: local_card("Annotation review", f"{reviewed}/{len(review_rows)}", f"{pending} pending human decisions")
+with d:
+    if public_demo:
+        local_card("Annotation review", "Local only", "Human review is disabled in this public demo")
+    else:
+        local_card("Annotation review", f"{reviewed}/{len(review_rows)}", f"{pending} pending human decisions")
 
 st.markdown("### Project workspace")
 left, right = st.columns([1.35, 1])
 with left:
-    st.markdown("""
+    st.markdown(f"""
     <div class="av-card">
       <div class="av-card-title">Project overview</div>
-      <p style="font-size:1.02rem;line-height:1.6;margin:.65rem 0;color:#334155">AerialVision AI classifies aerial images as Bird or Drone and locates objects with a trained YOLO detector. Inference runs locally on CPU using the saved project checkpoints.</p>
+      <p style="font-size:1.02rem;line-height:1.6;margin:.65rem 0;color:#334155">AerialVision AI classifies aerial images as Bird or Drone and locates objects with a trained YOLO detector. {"Hosted CPU inference uses the saved project checkpoints." if public_demo else "Inference runs locally on CPU using the saved project checkpoints."}</p>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap"><span class="av-status">Classification available</span><span class="av-status">Detection available</span><span class="av-status">CPU inference</span></div>
     </div>
     """, unsafe_allow_html=True)
@@ -70,22 +87,20 @@ with e1: st.metric("Custom CNN test accuracy", f"{cnn['accuracy']:.2%}" if cnn a
 with e2: st.metric("MobileNetV2 test accuracy", f"{mobile['accuracy']:.2%}" if mobile and "accuracy" in mobile else "Not evaluated")
 with e3: st.metric("YOLO26n test mAP@50", f"{yolo['map50']:.2%}" if yolo and "map50" in yolo else "Not evaluated")
 if yolo:
-    st.warning("YOLO evaluation is provisional. The dataset has 81 empty label files, including 9 in the test split; the human-review queue currently records no completed decisions.")
+    st.warning(f"Saved YOLO evaluation results are provisional because 9 test-split labels were empty when evaluated. The current human-review queue has {pending} of {len(review_rows)} cases pending.")
 
 st.markdown("### Quick actions")
-q1, q2, q3 = st.columns(3)
-with q1:
-    st.markdown("**Classify an image**")
-    st.caption("Upload JPG, JPEG, or PNG and review Bird/Drone probabilities.")
-    st.page_link("pages/1_Image_Classification.py", label="Open classification", icon=":material/image_search:")
-with q2:
-    st.markdown("**Detect objects**")
-    st.caption("Run YOLO26n and download an annotated PNG.")
-    st.page_link("pages/2_Object_Detection.py", label="Open object detection", icon=":material/center_focus_strong:")
-with q3:
-    st.markdown("**Review empty labels**")
-    st.caption(f"{pending} image-label pairs are still awaiting human review.")
-    st.page_link("pages/4_YOLO_Annotation_Review.py", label="Open annotation review", icon=":material/rule:")
+actions = [
+    ("Classify an image", "Upload JPG, JPEG, or PNG and review Bird/Drone probabilities.", "pages/1_Image_Classification.py", "Open classification", ":material/image_search:"),
+    ("Detect objects", "Run YOLO26n and download an annotated PNG.", "pages/2_Object_Detection.py", "Open object detection", ":material/center_focus_strong:"),
+]
+if not public_demo:
+    actions.append(("Review empty labels", f"{pending} image-label pairs are still awaiting human review.", "pages/4_YOLO_Annotation_Review.py", "Open annotation review", ":material/rule:"))
+for column, (title, caption, route, link_label, icon) in zip(st.columns(len(actions)), actions):
+    with column:
+        st.markdown(f"**{title}**")
+        st.caption(caption)
+        st.page_link(route, label=link_label, icon=icon)
 
 history = st.session_state.get("prediction_history", [])
 if history:

@@ -1,5 +1,6 @@
 import streamlit as st
 
+from src.app_mode import get_application_mode
 from src.ui_components import page_header
 from src.utils import PROJECT_ROOT
 
@@ -30,8 +31,13 @@ a, b, c = st.columns(3)
 a.metric("Runtime", "Streamlit")
 b.metric("Inference device", "CPU")
 c.metric("App version", "Not configured")
-st.code(f"Project directory\n{PROJECT_ROOT}")
-st.caption("Uploaded images are processed locally. Session prediction history is held in memory and clears when the browser session ends.")
+public_demo = get_application_mode() == "public_demo"
+if public_demo:
+    st.caption("Project directory is hidden in public demo mode.")
+    st.caption("Uploaded images are processed by the hosted app server. Session prediction history is held in memory and clears when the browser session ends.")
+else:
+    st.code(f"Project directory\n{PROJECT_ROOT}")
+    st.caption("Uploaded images are processed locally. Session prediction history is held in memory and clears when the browser session ends.")
 
 with st.expander("Model files"):
     for label, relative in (
